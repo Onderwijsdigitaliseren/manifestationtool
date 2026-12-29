@@ -1,0 +1,116 @@
+/* ============================================================
+   Wie loopt er met je mee? — aanvulling op stijl.css en wandeling.css
+   Ochtendlucht: roze en abrikoos, inkt van aubergine. Elke gids heeft
+   een eigen kleur in --gids.
+   ============================================================ */
+body.gids{
+  --gids:#7B5798; --groen:var(--gids); --groen-diep:var(--deep); --groen-licht:color-mix(in srgb,var(--gids) 14%,#FFF9F0);
+  --deep:#3B2440; --cream:#3B2440; --text:#47304A; --text-soft:#6B4F66; --creme:#FFF9F0; --hout:var(--gids); --line:rgba(120,70,100,.24);
+  background:linear-gradient(180deg,#F3CFCB 0%,#FAD9BD 34%,#FEEBD2 66%,#FFF6EA 100%);
+  background-attachment:fixed;background-color:#FEEBD2;
+}
+body.gids::after{display:none}
+body.gids .site-header{background:linear-gradient(180deg,rgba(255,240,230,.94),rgba(255,240,230,.7) 70%,rgba(255,240,230,0))}
+body.gids h1{color:var(--deep);text-wrap:balance}
+body.gids h1:focus{outline:none}
+body.gids .page{max-width:64rem}
+body.gids.in-walk .page{max-width:40rem}
+body.gids .chip{border-color:color-mix(in srgb,var(--gids) 45%,transparent);text-align:left}
+body.gids .chip[aria-pressed="true"]{background:var(--gids);color:#fff;border-style:solid}
+body.gids .chip small{display:block;font-size:.8rem;opacity:.85}
+body.gids .refl .vraag:not(:first-child){margin-top:1.1rem}
+body.gids .velden .vraag{margin-bottom:0}
+body.gids .w-in:focus{outline-color:var(--gids)}
+.btn-gids{
+  display:inline-block;border:0;border-radius:999px;background:var(--gids);color:#fff;font-weight:600;font-size:1.05rem;
+  padding:.95rem 1.9rem;min-height:3rem;box-shadow:0 14px 26px -16px rgba(70,30,60,.9);transition:filter .3s;
+}
+.btn-gids:hover{filter:brightness(1.1)}
+.g-smal{max-width:40rem;margin:1.6rem auto 0}
+.g-bron{font-size:.95rem;font-weight:600;color:var(--gids)}
+.midden{text-align:center}
+
+/* ---------- begin ---------- */
+.laan{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);line-height:0;background:#F3B79B}
+.laan img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.g-kop .laan{border-radius:22px}
+.g-kop .laan img{aspect-ratio:auto;height:clamp(17rem,50vh,30rem);object-position:52% 62%}
+.g-kop-tekst{max-width:44rem;margin-top:1.3rem}
+.g-kop-tekst h1{font-size:clamp(2.5rem,7.5vw,4rem);line-height:1;margin-bottom:.7rem}
+.g-kop-tekst p{font-size:1.15rem}
+.g-kop .w-knoppen{margin-top:1.2rem}
+.g-drie{display:grid;gap:1.2rem 2rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:2.4rem 0;padding:1.6rem 0;border-block:1px solid var(--line)}
+.g-drie h2{font-size:1.7rem;margin-bottom:.25rem}
+.g-onder,.g-tweeknop{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}
+.g-tweeknop{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-regel{text-align:left;background:rgba(255,249,240,.86);border:1px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;color:var(--text);transition:border-color .3s}
+.g-regel:hover{border-color:var(--gids)}
+.g-regel b{display:block;font-family:var(--font-display);font-size:1.35rem;font-weight:700;color:var(--deep);line-height:1.15}
+.g-regel span{font-size:.92rem;color:var(--text-soft)}
+
+/* ---------- gids kiezen ---------- */
+.g-titel{text-align:center;max-width:36rem;margin:0 auto 1.5rem}
+.g-titel h1{font-size:clamp(2.1rem,6vw,3rem);margin-bottom:.4rem}
+.g-gidsen{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(min(18rem,100%),1fr))}
+.g-gids{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.9rem;align-items:center;text-align:left;background:rgba(255,249,240,.9);border:1px solid color-mix(in srgb,var(--gids) 30%,transparent);border-radius:20px;padding:.55rem 1rem .55rem .55rem;color:var(--text);transition:border-color .25s,background .25s}
+.g-gids:hover{border-color:var(--gids);background:#fff}
+.g-gids b{display:block;font-family:var(--font-display);font-size:1.45rem;font-weight:700;color:var(--deep);line-height:1.1}
+.g-gids small{display:block;font-size:.92rem;color:var(--text-soft);line-height:1.35;margin-top:.15rem;overflow-wrap:anywhere}
+.g-teken{display:block;width:6rem;height:6rem;border-radius:14px;object-fit:cover;object-position:50% 0;background:var(--gids);flex:none}
+.g-voorstel{display:flex;gap:1.1rem;align-items:center}
+.g-voorstel{flex-direction:column;align-items:stretch}
+.g-voorstel .g-teken{width:100%;height:auto;aspect-ratio:1;max-height:min(24rem,52vh);object-position:50% 12%;border-radius:18px;box-shadow:var(--shadow)}
+.g-voorstel h1{line-height:1.05}
+
+/* ---------- halte ---------- */
+.g-leeg{width:5rem}
+.g-kopregel{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
+.voorlees{border:1px solid color-mix(in srgb,var(--gids) 50%,transparent);background:rgba(255,249,240,.9);color:var(--deep);border-radius:999px;padding:.5rem 1.1rem;min-height:2.75rem;font-size:.95rem;font-weight:500;flex:none}
+.voorlees[aria-pressed="true"]{background:var(--gids);color:#fff}
+body.gids .moment h1{margin-top:-.4rem}
+.g-roep p:last-child{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.45rem;line-height:1.25;color:var(--deep)}
+.g-zegt{display:flex;gap:.9rem;align-items:flex-start;background:var(--groen-licht);border-radius:18px;padding:1rem 1.1rem;margin:.3rem 0}
+.g-zegt .g-teken{width:4.8rem;height:4.8rem;border-radius:12px}
+.g-zegt p{font-family:var(--font-display);font-weight:600;font-size:1.4rem;line-height:1.25;color:var(--deep)}
+.g-zegt cite{display:block;font-style:normal;font-size:.95rem;color:var(--text-soft);margin-top:.25rem}
+.g-spiegel{background:var(--groen-licht);border-radius:14px;padding:.8rem 1rem}
+.g-spiegel p:last-child{font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.3;color:var(--deep)}
+
+/* ---------- onderweg ---------- */
+.moment.loop .laan{width:100%}
+body.gids .moment.loop h1{margin-top:.3rem;font-size:clamp(1.7rem,6vw,2.2rem)}
+.g-cue{font-family:var(--font-display);font-weight:600;font-size:1.5rem;line-height:1.3;color:var(--deep);min-height:5.8em;display:grid;place-items:center;max-width:30rem}
+.g-voortgang{width:100%;height:.5rem;border-radius:99px;background:color-mix(in srgb,var(--gids) 20%,#FFF9F0);overflow:hidden}
+.g-voortgang i{display:block;height:100%;width:0;background:var(--gids);border-radius:99px}
+.g-tijd{font-size:.95rem;color:var(--text-soft)}
+.moment.loop .w-knoppen{margin-top:.4rem}
+body.gids #zak{background:#0B070D;color:#8A7A8C}
+body.gids #zakTekst{color:#D9C9D6;font-family:var(--font-display);font-size:1.35rem;line-height:1.35}
+
+/* ---------- vraag het je gids ---------- */
+.g-slotkaart{margin-top:.4rem}
+.g-houd{margin:1rem 0}
+.g-houdknop{position:relative;overflow:hidden;width:100%;min-height:6rem;border:1.5px solid var(--gids);border-radius:18px;background:#FFF9F0;color:var(--deep);font-family:var(--font-display);font-size:1.4rem;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.g-houdknop i{position:absolute;inset:0;background:color-mix(in srgb,var(--gids) 32%,#FFF9F0);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.g-houdknop.bezig i{transform:scaleX(1);transition:transform 2.4s linear}
+.g-houdknop span{position:relative}
+.g-kaart{display:grid;gap:1rem;justify-items:center;text-align:center;background:var(--gids);color:#fff;border-radius:18px;padding:1.6rem 1.3rem}
+.g-kaart p{font-family:var(--font-display);font-weight:600;font-size:1.7rem;line-height:1.2;text-wrap:balance}
+
+/* ---------- brief ---------- */
+.g-brief{background:#FFFDF8;border-radius:6px;padding:clamp(1.3rem,5vw,2.4rem);box-shadow:0 26px 44px -28px rgba(90,40,70,.9)}
+.g-brief .g-teken{float:right;margin-left:1rem}
+.g-aanhef{font-family:var(--font-display);font-weight:700;font-size:1.8rem;color:var(--deep);margin:.3rem 0 1rem}
+.g-stuk{margin-bottom:1.1rem}
+.g-eigen{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.6rem;line-height:1.2;color:var(--gids);margin-top:.25rem;overflow-wrap:anywhere}
+.g-naam{font-family:var(--font-script);font-size:2.9rem;line-height:1.15;color:var(--gids);overflow-wrap:anywhere}
+.g-plaatje:not(:empty){margin-top:1.6rem;scroll-margin-top:1rem}
+.g-plaatje img{display:block;width:100%;border-radius:8px;box-shadow:var(--shadow)}
+
+/* ---------- zakboekje ---------- */
+.g-boekje{max-width:42rem;margin:0 auto}
+.g-boekje details{border-bottom:1px solid var(--line);padding:.3rem 0}
+.g-boekje summary{cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:1.45rem;line-height:1.2;color:var(--deep);padding:.8rem 0}
+.g-boekje .scene{margin-bottom:.9rem}
+.g-boekje .voorlees{margin-bottom:1rem}
+body.gids .g-voorstel h1{margin-top:.15rem}
