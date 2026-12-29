@@ -1,0 +1,148 @@
+/* ============================================================
+   Het Wandelorakel — aanvulling op stijl.css en wandeling.css
+   Schemering: lila lucht die naar abrikoos zakt, inkt van nachtblauw,
+   kaarten in donker met goud. Elk element heeft een eigen tint.
+   ============================================================ */
+body.orakel{
+  --ork:#4B3A8C; --goud:#B8862F;
+  --groen:var(--ork); --groen-diep:#3A2C70; --groen-licht:#E6DEF3;
+  --deep:#2B2147; --cream:#2B2147; --text:#3A2F55; --text-soft:#5F5479; --creme:#FFF9F0; --hout:var(--goud); --line:rgba(80,60,130,.24);
+  background:linear-gradient(180deg,#CFC3E6 0%,#E3CFE0 30%,#F6DCCB 62%,#FFF4E6 100%);
+  background-attachment:fixed;background-color:#F6DCCB;
+}
+body.orakel::after{display:none}
+body.orakel .site-header{background:linear-gradient(180deg,rgba(236,228,246,.94),rgba(236,228,246,.7) 70%,rgba(236,228,246,0))}
+body.orakel h1{color:var(--deep);text-wrap:balance}
+body.orakel h1:focus{outline:none}
+body.orakel .page{max-width:64rem}
+body.orakel.in-walk .page{max-width:40rem}
+body.orakel .chip{border-color:rgba(75,58,140,.45);text-align:left}
+body.orakel .chip[aria-pressed="true"]{background:var(--ork);border-color:var(--ork);color:#fff;border-style:solid}
+body.orakel .chip small{display:block;font-size:.8rem;opacity:.85}
+body.orakel .refl .vraag:not(:first-child){margin-top:1.1rem}
+body.orakel .w-in:focus{outline-color:var(--ork)}
+body.orakel .w-in::placeholder{color:#8F86A6}
+body.orakel .btn-line{border-color:rgba(75,58,140,.45)}
+body.orakel .btn-line:hover{border-color:var(--ork);box-shadow:0 0 24px -8px rgba(75,58,140,.6)}
+body.orakel .linkish:hover{color:var(--ork)}
+.btn-ork{
+  display:inline-block;border:0;border-radius:999px;background:var(--ork);color:#fff;font-weight:600;font-size:1.05rem;
+  padding:.95rem 1.9rem;min-height:3rem;box-shadow:0 14px 26px -16px rgba(40,25,90,.9);transition:filter .3s;
+}
+.btn-ork:hover{filter:brightness(1.15)}
+.o-smal{max-width:40rem;margin:1.6rem auto 0}
+.o-bron{font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ork)}
+.midden{text-align:center}
+
+/* ---------- de kaart ---------- */
+.o-kaart{display:block;aspect-ratio:2/3;line-height:0;border-radius:6%/4%;box-shadow:0 20px 34px -20px rgba(30,18,70,.85)}
+.o-kaart svg{display:block;width:100%;height:100%}
+.o-kaart text{font-family:var(--font-body)}
+.o-kaart .o-kn{font-family:var(--font-display);font-weight:600}
+.o-groot{width:min(62vw,15rem);margin:0 auto}
+.o-draai{display:block;width:min(62vw,15rem);margin:0 auto;padding:0;border:0;background:none;border-radius:6%/4%;perspective:900px}
+.o-draai .o-kaart{transition:transform .33s ease-in}
+.o-draai.om .o-kaart{transform:rotateY(90deg)}
+.o-draai:hover .o-kaart{filter:brightness(1.12)}
+.o-in{animation:o-in .42s ease-out both}
+@keyframes o-in{from{transform:perspective(900px) rotateY(-90deg)}to{transform:perspective(900px) rotateY(0)}}
+html.reduced .o-draai .o-kaart{transition:none}
+html.reduced .o-in{animation:none}
+.o-tik{font-size:.95rem;color:var(--text-soft);text-align:center}
+
+/* ---------- begin ---------- */
+.o-kop .o-avond{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);line-height:0;background:#3A2C70}
+.o-kop .o-avond img{width:100%;height:clamp(15rem,44vh,26rem);display:block;object-fit:cover}
+.o-kop-tekst{max-width:44rem;margin-top:1.3rem}
+.o-kop-tekst h1{font-size:clamp(2.5rem,7.5vw,4rem);line-height:1;margin-bottom:.7rem}
+.o-kop-tekst p{font-size:1.15rem}
+.o-kop .w-knoppen{margin-top:1.2rem}
+.o-drie{display:grid;gap:1.2rem 2rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:2.4rem 0;padding:1.6rem 0;border-block:1px solid var(--line)}
+.o-drie h2{font-size:1.7rem;margin-bottom:.25rem;color:var(--deep)}
+.o-onder{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}
+.o-regel{text-align:left;background:rgba(255,249,240,.86);border:1px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;color:var(--text);transition:border-color .3s}
+.o-regel:hover{border-color:var(--ork)}
+.o-regel b{display:block;font-family:var(--font-display);font-size:1.35rem;font-weight:700;color:var(--deep);line-height:1.15}
+.o-regel span{font-size:.92rem;color:var(--text-soft)}
+
+/* ---------- vraag ---------- */
+.o-titel{text-align:center;max-width:36rem;margin:0 auto 1.5rem}
+.o-titel h1{font-size:clamp(2.1rem,6vw,3rem);margin-bottom:.4rem}
+.o-vraagveld{min-height:5.2rem}
+.o-houd{margin:1rem 0 0}
+.o-houdknop{position:relative;overflow:hidden;width:100%;min-height:6rem;border:1.5px solid var(--ork);border-radius:18px;background:#FFF9F0;color:var(--deep);font-family:var(--font-display);font-size:1.4rem;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.o-houdknop i{position:absolute;inset:0;background:#D9CEF0;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.o-houdknop.bezig i{transform:scaleX(1);transition:transform 2.4s linear}
+.o-houdknop span{position:relative}
+
+/* ---------- de rij kaarten bovenaan ---------- */
+.o-rij{display:flex;gap:.35rem;align-items:center}
+.o-rij .o-kaart{width:1.75rem;box-shadow:none;border-radius:3px;opacity:.55}
+.o-rij .o-kaart.af{opacity:1}
+.o-rij .o-kaart.nu{opacity:1;outline:2px solid var(--goud);outline-offset:2px}
+.o-leeg{width:5rem}
+
+/* ---------- halte ---------- */
+body.orakel .moment h1{margin-top:-.4rem}
+.o-kopregel{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
+.voorlees{border:1px solid rgba(75,58,140,.5);background:rgba(255,249,240,.9);color:var(--deep);border-radius:999px;padding:.5rem 1.1rem;min-height:2.75rem;font-size:.95rem;font-weight:500;flex:none}
+.voorlees[aria-pressed="true"]{background:var(--ork);color:#fff}
+.o-naam{font-size:clamp(1.9rem,6.5vw,2.5rem);color:var(--deep);text-align:center;line-height:1.05}
+.o-woord{text-align:center;margin-top:-.5rem}
+.o-boodschap{font-family:var(--font-display);font-weight:600;font-size:1.5rem;line-height:1.3;color:var(--deep);text-align:center;text-wrap:balance}
+.o-raad{display:grid;gap:.25rem;background:var(--groen-licht);border-radius:16px;padding:.9rem 1.1rem}
+.o-raad p:last-child{font-family:var(--font-display);font-weight:600;font-size:1.35rem;line-height:1.3;color:var(--deep)}
+.o-lees{color:var(--text-soft);text-align:center}
+
+/* ---------- onderweg ---------- */
+.moment.loop .o-kaart{width:min(34vw,8.5rem);margin:0 auto}
+body.orakel .moment.loop h1{margin-top:.3rem;font-size:clamp(1.7rem,6vw,2.2rem)}
+.o-cue{font-family:var(--font-display);font-weight:600;font-size:1.55rem;line-height:1.3;color:var(--deep);max-width:30rem;text-wrap:balance}
+.o-duw{color:var(--text-soft);min-height:1.6em}
+.o-voortgang{width:100%;height:.5rem;border-radius:99px;background:#DDD3EE;overflow:hidden}
+.o-voortgang i{display:block;height:100%;width:0;background:var(--ork);border-radius:99px}
+.o-tijd{font-size:.95rem;color:var(--text-soft)}
+.moment.loop .w-knoppen{margin-top:.4rem}
+body.orakel #zak{background:#07050F;color:#7F7896}
+body.orakel #zakTekst{color:#D5CDE8;font-family:var(--font-display);font-size:1.35rem;line-height:1.35}
+
+/* ---------- vondst ---------- */
+.o-foto{display:grid;gap:.6rem;justify-items:start}
+.o-foto img{display:block;width:100%;max-width:16rem;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:var(--shadow)}
+.o-fotoknop{display:inline-block;cursor:pointer}
+.o-fotoknop:focus-within{outline:2px solid var(--ork);outline-offset:2px}
+
+/* ---------- de legging ---------- */
+.o-vraag{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.6rem;line-height:1.25;color:var(--ork);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.o-spreiding{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:1.4rem 0}
+.o-spreiding .o-kaart{width:clamp(4.2rem,20vw,6.5rem)}
+.o-blok{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:1rem;align-items:start;background:rgba(255,253,248,.9);border:1px solid var(--line);border-left:5px solid var(--el,var(--ork));border-radius:14px;padding:1rem 1.1rem 1.1rem 1rem;margin-bottom:.8rem}
+.o-blok .o-kaart{width:100%}
+.o-blok h2{font-size:1.75rem;line-height:1.1;color:var(--deep);margin:.1rem 0 .35rem}
+.o-blok .o-bron{color:var(--el,var(--ork))}
+.o-blok p{margin-top:.35rem}
+.o-vond{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.4rem;line-height:1.25;color:var(--el,var(--ork));overflow-wrap:anywhere}
+.o-blok img{display:block;width:100%;max-width:11rem;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-top:.6rem}
+.o-slot{background:var(--groen-licht);border-radius:18px;padding:1.1rem 1.2rem;margin:1.2rem 0;display:grid;gap:.6rem}
+.o-slot .o-kern{font-family:var(--font-display);font-weight:700;font-size:1.5rem;line-height:1.25;color:var(--deep)}
+.o-plaatje:not(:empty){margin-top:1.6rem;scroll-margin-top:1rem}
+.o-plaatje img{display:block;width:100%;border-radius:8px;box-shadow:var(--shadow)}
+.o-lijst{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(min(18rem,100%),1fr))}
+.o-lijst .o-regel{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.9rem;align-items:center}
+.o-lijst .o-regel span{overflow-wrap:anywhere}
+
+/* ---------- deck ---------- */
+.o-deck{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr))}
+.o-deck button{padding:0;border:0;background:none;border-radius:6%/4%}
+.o-deck button:hover .o-kaart{filter:brightness(1.15)}
+.o-deck .dicht{opacity:.4}
+.o-deck .o-kaart{box-shadow:0 10px 18px -12px rgba(30,18,70,.8)}
+.o-el{display:flex;align-items:baseline;gap:.6rem;margin:1.6rem 0 .7rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+.o-el h2{font-size:1.6rem;color:var(--deep)}
+.o-paneel{display:grid;gap:.8rem}
+.o-paneel .o-kaart{width:min(50vw,11rem);margin:0 auto}
+body.orakel .refl .w-label{display:block;margin:1.1rem 0 .4rem}
+body.orakel .refl .chips + .w-klein, body.orakel .refl .w-in + .w-klein{margin-top:.6rem}
+body.orakel .refl .o-foto + .w-label{margin-top:1.1rem}
+body.orakel .refl .w-in + .chips{margin-top:.9rem}
+@media(min-width:900px){.o-deck{grid-template-columns:repeat(11,minmax(0,1fr))}}
