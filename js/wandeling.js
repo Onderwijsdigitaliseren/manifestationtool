@@ -93,8 +93,36 @@
   function lock(){ try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ wake = w; }).catch(()=>{}); }catch(e){} }
   function release(){ try{ if(wake) wake.release(); }catch(e){} wake = null; }
   function geluidKlaar(){ try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){} }
+  /* Het geluidsspoor: stilte met het seintje aan het eind. Een vergrendelde
+     telefoon zet de pagina stil, maar laat geluid dat al speelt doorlopen.
+     Zo komt het seintje ook met het scherm uit. */
+  let spoor = null, spoorSec = 0, spoorAan = false;
+  function maakSpoor(sec){
+    const sr = 8000, n = Math.round(sr * (sec + 3)), b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+    const tekst = (o, x) => { for(let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
+    tekst(0, "RIFF"); v.setUint32(4, 36 + n, true); tekst(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); tekst(36, "data"); v.setUint32(40, n, true);
+    const f = new Float32Array(n);
+    [523.25, 659.25].forEach((hz, k) => { const a = Math.round((sec + k * .38) * sr), m = Math.min(n, a + Math.round(1.7 * sr)); for(let i = a; i < m; i++){ const x = (i - a) / sr; f[i] += Math.sin(6.2832 * hz * x) * Math.min(1, x / .05) * Math.exp(-x * 2.8); } });
+    for(let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(Math.max(-1, Math.min(1, f[i] * .5)) * 100);
+    return URL.createObjectURL(new Blob([b], {type:"audio/wav"}));
+  }
+  function startSpoor(vanafMs, sec){                             /* alleen vanuit een tik op een knop */
+    stopSpoor();
+    if(!ST.sein || vanafMs >= sec * 1000) return;
+    try{
+      if(!spoor || spoorSec !== sec){ spoor = new Audio(maakSpoor(sec)); spoorSec = sec; }
+      spoor.currentTime = vanafMs / 1000;
+      const pr = spoor.play();
+      if(pr && pr.then) pr.then(()=>{ spoorAan = true; }).catch(()=>{ spoorAan = false; });
+      if(navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:t("Onderweg"), artist:document.title});
+    }catch(e){ spoorAan = false; }
+  }
+  function stopSpoor(){ spoorAan = false; try{ if(spoor) spoor.pause(); }catch(e){} }
+  const doelSec = () => SEG[ST.duur] * (SNEL ? 1 : 60);
   function sein(){
     try{ if(navigator.vibrate) navigator.vibrate([90, 70, 90]); }catch(e){}
+    if(spoorAan && spoor && !spoor.paused) return;              /* het spoor laat het seintje al horen */
     if(!ST.sein || !ac) return;
     try{
       [523.25, 659.25].forEach((f, i)=>{
@@ -241,7 +269,7 @@
           run.i > 0 ? h("button", {class:"linkish", text:t("Eén moment terug"), onclick:()=>naar(run.i - 1)}) : null,
           h("button", {class:"linkish", text:t("Naar het begin van deze wandeling"), onclick:()=>naar(0)}),
           h("button", {class:"linkish", text:t("Naar de afronding van deze wandeling"), onclick:()=>naar(5)}),
-          h("button", {class:"linkish", text:t("Zacht seintje bij de richttijd: ") + (ST.sein ? t("aan") : t("uit")), onclick:function(){ ST.sein = !ST.sein; save(); this.textContent = t("Zacht seintje bij de richttijd: ") + (ST.sein ? t("aan") : t("uit")); }}),
+          h("button", {class:"linkish", text:t("Zacht seintje bij de richttijd: ") + (ST.sein ? t("aan") : t("uit")), onclick:function(){ ST.sein = !ST.sein; if(!ST.sein) stopSpoor(); save(); this.textContent = t("Zacht seintje bij de richttijd: ") + (ST.sein ? t("aan") : t("uit")); }}),
           h("button", {class:"linkish", text:t("Deze wandeling stoppen"), onclick:function(){ zeker(this, t("Tik nog eens: de antwoorden van deze wandeling worden niet bewaard."), ()=>{ ST.run = null; save(); release(); thuis(); }); }})
         ])
       ]));
@@ -433,7 +461,7 @@
       ]));
       kids.push(h("div", {class:"w-knoppen"}, [h("button", {class:"btn-groen", text:t("Ik ga wandelen"), onclick:()=>{
         verzamelHuidig(); geluidKlaar();
-        run.fase = "loop"; run.el = 0; run.t0 = Date.now(); run.gemeld = false; save(); lock(); loopScherm();
+        run.fase = "loop"; run.el = 0; run.t0 = Date.now(); run.gemeld = false; save(); lock(); startSpoor(0, doelSec()); loopScherm();
       }})]));
       kids.push(h("p", {class:"w-klein soft midden", text:t("Berg daarna je telefoon op. Tijdens het lopen blijven je ogen open.")}));
     } else {
@@ -454,7 +482,7 @@
   function stopKlok(){ if(klok){ clearInterval(klok); klok = null; } }
   function verstreken(){ const r = ST.run; return r.el + (r.t0 ? Date.now() - r.t0 : 0); }
   function bewaarTijd(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = Date.now(); save(); } }
-  function pauze(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = null; save(); } release(); }
+  function pauze(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = null; save(); } release(); stopSpoor(); }
   function loopScherm(){
     const run = ST.run, m = D.W[run.w-1].m[run.i];
     const doel = SEG[ST.duur] * (SNEL ? 1000 : 60000), C = 2 * Math.PI * 54;
@@ -466,7 +494,7 @@
     const groot = h("b"), klein = h("small");
     ring.appendChild(h("div", {class:"w-ring-tekst"}, [groot, klein]));
     const status = h("p", {class:"w-status", role:"status"});
-    const pBtn = h("button", {class:"btn-line", onclick:()=>{ if(run.t0) pauze(); else { run.t0 = Date.now(); save(); lock(); geluidKlaar(); } tik(); }});
+    const pBtn = h("button", {class:"btn-line", onclick:()=>{ if(run.t0) pauze(); else { run.t0 = Date.now(); save(); lock(); geluidKlaar(); startSpoor(run.el, doelSec()); } tik(); }});
     const zak = document.getElementById("zak"), zakTekst = document.getElementById("zakTekst");
     function tik(){
       const el = verstreken(), min = Math.floor(el / 60000), sec = Math.floor(el / 1000) % 60;
@@ -494,9 +522,9 @@
         h("section", {class:"opdracht"}, [h("p", {class:"eyebrow", text:t("Je opdracht, als je hem nog eens wilt lezen")}), h("p", {text:m.op})]),
         h("div", {class:"w-knoppen"}, [pBtn, h("button", {class:"btn-line", text:t("Telefoon wegbergen"), onclick:()=>{ zak.hidden = false; }})]),
         h("div", {class:"w-knoppen"}, [h("button", {class:"btn-groen", text:t("Ik ben klaar voor het volgende moment"), onclick:()=>{
-          stopKlok(); release(); run.i++; run.fase = "lees"; run.el = 0; run.t0 = null; run.gemeld = false; save(); momentScherm();
+          stopKlok(); release(); stopSpoor(); run.i++; run.fase = "lees"; run.el = 0; run.t0 = null; run.gemeld = false; save(); momentScherm();
         }})]),
-        h("p", {class:"w-klein soft midden", text:t("Je scherm blijft aan zolang deze pagina open is. Met ‘Telefoon wegbergen’ wordt het scherm donker en tik je niets per ongeluk aan.")})
+        h("p", {class:"w-klein soft midden", text:t("Je mag je telefoon vergrendelen. De tijd loopt door, en met het seintje aan hoor je het als je richttijd om is. Zet daarvoor het geluid van je telefoon aan en laat deze pagina open.")})
       ])
     ]);
     tik(); klok = setInterval(tik, 1000);

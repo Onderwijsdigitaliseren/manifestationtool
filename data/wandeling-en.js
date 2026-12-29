@@ -518,8 +518,8 @@ window.WANDEL = (function(){
     "Je opdracht, als je hem nog eens wilt lezen":"Your prompt, if you'd like to read it again",
     "Telefoon wegbergen":"Put phone away",
     "Ik ben klaar voor het volgende moment":"I'm ready for the next moment",
-    "Je scherm blijft aan zolang deze pagina open is. Met ‘Telefoon wegbergen’ wordt het scherm donker en tik je niets per ongeluk aan.":
-      "Your screen stays on while this page is open. With ‘Put phone away’ the screen goes dark so you don't tap anything by accident.",
+    "Je mag je telefoon vergrendelen. De tijd loopt door, en met het seintje aan hoor je het als je richttijd om is. Zet daarvoor het geluid van je telefoon aan en laat deze pagina open.":
+      "You can lock your phone. The time keeps running, and with the chime on you will hear it when your guide time is up. Turn your phone’s sound on for this and leave this page open.",
     " · afgerond":" · finished",
     "Je neemt jouw kaart mee":"You take your card with you",
     "Je kaart ligt op tafel":"Your card is on the table",
