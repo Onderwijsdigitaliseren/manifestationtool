@@ -4,7 +4,8 @@
    Opslag: V.store "gidswandeling" (alleen op dit apparaat; gaat mee in
    de back-up van Mijn ruimte).
    Scherm aan, zakstand en seintje komen uit De weg naar morgen.
-   Nieuw: de stem (spraak van het toestel) die onderweg drie zinnen zegt.
+   Onderweg komen er drie zinnen in beeld, met een toontje (ST.stem = toontje aan),
+   en schrijf je iets aan je gids. Geen computerstem meer sinds 31 december 2026.
    Testen: ?snel achter het adres maakt van minuten seconden.
    ============================================================ */
 "use strict";
@@ -59,7 +60,7 @@
     setTimeout(() => { if(btn.isConnected){ btn.textContent = oud; btn.classList.remove("armed"); } }, 5000);
   }
   function scherm(inWalk, kleur, kids){
-    stopKlok(); zwijg();
+    stopKlok();
     document.body.classList.toggle("in-walk", !!inWalk);
     document.body.style.setProperty("--gids", kleur || "#7B5798");
     app.textContent = "";
@@ -67,42 +68,6 @@
     window.scrollTo(0, 0);
     const kop = app.querySelector("h1");
     if(kop){ kop.tabIndex = -1; kop.focus({preventScroll:true}); }
-  }
-
-  /* ---------- stem ---------- */
-  const synth = window.speechSynthesis || null;
-  let stemKeus = null;
-  function zoekStem(){
-    if(!synth) return;
-    const nl = synth.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === t("nl-NL").slice(0, 2));
-    stemKeus = nl.filter(v => v.lang.replace("_", "-") === t("nl-NL") && v.localService)[0] || nl.filter(v => v.lang.replace("_", "-") === t("nl-NL"))[0] || nl[0] || null;
-  }
-  if(synth){ zoekStem(); try{ synth.addEventListener("voiceschanged", zoekStem); }catch(e){} }
-  function zeg(tekst, klaar){
-    if(!synth || !tekst) return false;
-    try{
-      synth.cancel();
-      const delen = [].concat(tekst);
-      delen.forEach((d, i) => {
-        const u = new SpeechSynthesisUtterance(d);
-        u.lang = t("nl-NL"); u.rate = .88; u.pitch = 1;
-        if(stemKeus) u.voice = stemKeus;
-        if(i === delen.length - 1 && klaar) u.onend = u.onerror = klaar;
-        synth.speak(u);
-      });
-      return true;
-    }catch(e){ return false; }
-  }
-  function zwijg(){ try{ if(synth) synth.cancel(); }catch(e){} }
-  function voorleesKnop(delen){
-    if(!synth) return null;
-    const b = h("button", {class:"voorlees", type:"button", "aria-pressed":"false", text:t("Lees voor")});
-    const uit = () => { b.setAttribute("aria-pressed", "false"); b.textContent = t("Lees voor"); };
-    b.addEventListener("click", () => {
-      if(b.getAttribute("aria-pressed") === "true"){ zwijg(); return uit(); }
-      if(zeg(delen, uit)){ b.setAttribute("aria-pressed", "true"); b.textContent = t("Stop"); }
-    });
-    return b;
   }
 
   /* ---------- scherm aan, seintje ---------- */
@@ -157,7 +122,7 @@
         h("div", null, [h("h2", {text:t("Luister")}), p(t("Leer hoe een antwoord klinkt: een woord, een gevoel, een veer op je pad. En hoe je het herkent."))])
       ]),
       h("section", {class:"g-onder"}, [
-        h("button", {class:"g-regel", type:"button", onclick:boekje}, [h("b", {text:t("Het zakboekje")}), h("span", {text:t("Tien korte lessen over gidsen, engelen, The Secret en de Cursus. Ook te lezen of te beluisteren zonder te wandelen.")})]),
+        h("button", {class:"g-regel", type:"button", onclick:boekje}, [h("b", {text:t("Het zakboekje")}), h("span", {text:t("Tien korte lessen over gidsen, engelen, The Secret en de Cursus. Ook te lezen zonder te wandelen.")})]),
         h("button", {class:"g-regel", type:"button", onclick:() => vraagGids(null)}, [h("b", {text:t("Vraag het je gids")}), h("span", {text:t("Eén vraag, één antwoord. Voor als je nu iets wilt weten.")})]),
         ST.brieven.length ? h("button", {class:"g-regel", type:"button", onclick:brieven}, [h("b", {text:t("Mijn brieven")}), h("span", {text:ST.brieven.length === 1 ? t("Eén brief van je gids bewaard.") : ST.brieven.length + t(" brieven van je gidsen bewaard.")})]) : null
       ]),
@@ -201,8 +166,8 @@
           groep(t("Thema"), D.THEMAS.map(t => [t.id, t.label]), () => th, v => { th = v; meld.textContent = ""; }), meld,
           p(t("Hoe ver loop je?"), "vraag"),
           groep(t("Lengte"), D.LENGTES.map(l => [l.id, l.label, l.sub]), () => ST.lengte, v => { ST.lengte = v; save(); }),
-          synth ? p(t("Mag er een stem meepraten?"), "vraag") : null,
-          synth ? groep(t("Stem"), [[true, t("Ja, in mijn oortjes")], [false, t("Nee, alleen tekst")]], () => ST.stem, v => { ST.stem = v; save(); if(v) zeg(t("Fijn. Ik praat onderweg af en toe met je mee.")); else zwijg(); }) : null,
+          p(t("Een toontje als er iets nieuws in beeld staat?"), "vraag"),
+          groep(t("Toontje"), [[true, t("Ja, graag")], [false, t("Nee, stil")]], () => ST.stem, v => { ST.stem = v; save(); }),
           p(t("Loop waar je wilt: buiten, een vast rondje of door het huis. Houd je ogen open en let op het verkeer."), "w-klein soft")
         ]),
         h("div", {class:"w-knoppen"}, [knop(t("We gaan"), () => {
@@ -276,7 +241,7 @@
     const zin = g.z[m.id];
     const kids = [
       beeld("halte-" + m.id),
-      h("div", {class:"g-kopregel"}, [p(m.bron, "g-bron"), voorleesKnop([m.t + "."].concat(m.tx, [zin]))]),
+      h("div", {class:"g-kopregel"}, [p(m.bron, "g-bron")]),
       h("h1", {text:m.t}),
       h("div", {class:"scene"}, m.tx.map(x => p(x))),
       m.roep ? h("div", {class:"g-roep"}, [p(t("Zeg bijvoorbeeld"), "g-bron"), p(g.roep)]) : null,
@@ -332,7 +297,20 @@
   function stopKlok(){ if(klok){ clearInterval(klok); klok = null; } }
   const verstreken = () => ST.run.el + (ST.run.t0 ? Date.now() - ST.run.t0 : 0);
   function bewaarTijd(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = Date.now(); save(); } }
-  function pauze(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = null; save(); } zwijg(); release(); stopSpoor(); }
+  function pauze(){ const r = ST.run; if(r && r.t0){ r.el = verstreken(); r.t0 = null; save(); } release(); stopSpoor(); }
+  function schrijfVak(run, g, naam, m){                        /* typ iets aan je gids; het komt in de brief */
+    const sl = m.schrijf.naar || "s_" + m.id, al = run.A[sl + "_ok"];
+    const antw = h("div", {role:"status"});
+    const toonAntwoord = () => { antw.textContent = ""; antw.appendChild(h("blockquote", {class:"g-zegt"}, [teken(g), h("div", null, [p(m.schrijf.a), h("cite", {text:naam})])])); };
+    const vak = h("textarea", {class:"w-in", id:"schrijf", rows:"2", maxlength:"140", placeholder:m.schrijf.ph, oninput:function(){ run.A[sl] = this.value; save(); }});
+    vak.value = run.A[sl] || "";
+    if(al && !leeg(run.A[sl])) toonAntwoord();
+    return h("section", {class:"g-schrijf"}, [
+      h("label", {class:"vraag", for:"schrijf", text:m.schrijf.v}), vak,
+      knop(t("Vertel het ") + inZin(naam), () => { if(leeg(run.A[sl])) return vak.focus(); vak.blur(); run.A[sl + "_ok"] = true; save(); toonAntwoord(); }),
+      antw, p(t("Sta even stil terwijl je typt."), "w-klein soft")
+    ]);
+  }
   function loopScherm(){
     const run = ST.run, g = gids(run.gids), naam = naamVan(g, run.naam), lijst = halteLijst(run), m = lijst[run.i];
     const doel = lengte(run.lengte).min * MIN;
@@ -340,10 +318,10 @@
     cue.setAttribute("role", "status");
     const pBtn = knop(t("Pauze"), () => { if(run.t0) pauze(); else { run.t0 = Date.now(); save(); lock(); geluidKlaar(); spoorVoor(run); } tik(); }, "btn-line");
     const verder = knop(t("Naar de volgende halte"), () => {
-      stopKlok(); zwijg(); release(); stopSpoor(); $("zak").hidden = true;
+      stopKlok(); release(); stopSpoor(); $("zak").hidden = true;
       run.i++; run.fase = "halte"; run.el = 0; run.t0 = null; run.cue = 0; run.gemeld = false; save(); halteScherm();
     }, "btn-line");
-    const toon = n => { let c = ""; for(let i = 0; i < n; i++) c = m.cues[i] || c; cue.textContent = c || t("Loop maar. Ik zeg zo iets."); if(c) $("zakTekst").textContent = c; };
+    const toon = n => { let c = ""; for(let i = 0; i < n; i++) c = m.cues[i] || c; cue.textContent = c || t("Loop maar. Zo staat hier iets voor je."); if(c) $("zakTekst").textContent = c; };
     function tik(){
       const el = verstreken(), deel = Math.min(1, el / doel), rest = Math.max(0, Math.ceil((doel - el) / MIN));
       balkje.style.width = (deel * 100).toFixed(1) + "%";
@@ -354,13 +332,12 @@
         if(n > run.cue){
           run.cue = n; save(); toon(n);
           const c = m.cues[n - 1];
-          if(c){ klank(speelt() ? [] : [523.25]); if(ST.stem) setTimeout(() => { if(ST.run === run && run.t0) zeg(c); }, SNEL ? 0 : 1400); }
+          if(c){ klank(speelt() ? [] : [523.25]); }
         }
         if(deel >= 1 && !run.gemeld){
           run.gemeld = true; save(); klank(speelt() ? [] : [523.25, 659.25, 783.99]);
           $("zakTekst").textContent = t("Je bent bij de volgende halte.");
           verder.className = "btn-gids";
-          if(ST.stem) setTimeout(() => { if(ST.run === run && run.fase === "loop") zeg(t("We zijn bij de volgende halte. Kom maar kijken als je zover bent.")); }, 1600);
         }
         if(Math.floor(el / 1000) % 10 === 0) bewaarTijd();
       }
@@ -369,6 +346,7 @@
       beeld("onderweg"),
       h("h1", {text:t("Je loopt met ") + inZin(naam)}),
       cue,
+      schrijfVak(run, g, naam, m),
       h("div", {class:"g-voortgang", "aria-hidden":"true"}, [balkje]), tijd,
       h("div", {class:"w-knoppen"}, [pBtn, knop(t("Telefoon in mijn zak"), () => { $("zak").hidden = false; }, "btn-line")]),
       h("div", {class:"g-tweeknop"}, [
@@ -377,8 +355,8 @@
       ]),
       h("section", {class:"opdracht"}, [p(t("Je opdracht"), "g-bron"), p(m.op)]),
       h("div", {class:"w-knoppen"}, [verder]),
-      synth ? h("button", {class:"linkish", type:"button", text:(ST.stem ? t("Stem: aan") : t("Stem: uit")), onclick:function(){ ST.stem = !ST.stem; if(!ST.stem){ zwijg(); stopSpoor(); } else if(run.t0) spoorVoor(run); save(); this.textContent = (ST.stem ? t("Stem: aan") : t("Stem: uit")); }}) : null,
-      p(t("Je mag je telefoon vergrendelen. De tijd loopt door, en met de stem aan hoor je een toon bij elke zin en een seintje bij de volgende halte; de zinnen zelf lees je na het ontgrendelen. Met ‘Telefoon in mijn zak’ blijft het scherm aan en praat de stem door."), "w-klein soft")
+      h("button", {class:"linkish", type:"button", text:(ST.stem ? t("Toontje: aan") : t("Toontje: uit")), onclick:function(){ ST.stem = !ST.stem; if(!ST.stem) stopSpoor(); else if(run.t0) spoorVoor(run); save(); this.textContent = (ST.stem ? t("Toontje: aan") : t("Toontje: uit")); }}),
+      p(t("Je mag je telefoon vergrendelen of in je zak doen. De tijd loopt door, en met het toontje aan hoor je wanneer er iets nieuws staat en wanneer je bij de volgende halte bent."), "w-klein soft")
     ])]);
     toon(run.cue); if(run.gemeld) verder.className = "btn-gids";
     tik(); klok = setInterval(tik, SNEL ? 100 : 1000);
@@ -398,7 +376,7 @@
     const doos = h("div", {class:"g-houd"});
     function antwoord(tekst){
       doos.textContent = "";
-      doos.appendChild(h("div", {class:"g-kaart", role:"status"}, [p(tekst), voorleesKnop([tekst])]));
+      doos.appendChild(h("div", {class:"g-kaart", role:"status"}, [p(tekst)]));
     }
     if(al){ antwoord(al); return doos; }
     let wacht = null;
@@ -453,12 +431,18 @@
     const g = gids(run.gids), A = run.A, r = [], ids = lengte(run.lengte).h;
     const zeg = (tekst, eigen) => r.push({t:tekst, e:eigen || ""});
     if(!leeg(A.aankomst)) zeg(t("Je kwam ") + en(A.aankomst).replace("mijn", "je") + t(" aan en we gingen samen op pad."));
+    const schreef = id => { const m = D.HALTES.filter(x => x.id === id)[0]; if(ids.indexOf(id) >= 0 && !m.schrijf.naar && !leeg(A["s_" + id])) zeg(m.schrijf.b, A["s_" + id].trim()); };
+    schreef("uitnodigen");
     if(!leeg(A.wens)) zeg(t("Je vroeg mij om:"), A.wens.trim());
     else zeg(t("We hadden het over:"), thema(run.thema).label.toLowerCase());
     if(!leeg(A.waarom)) zeg(t("Daaronder hoorde ik nog iets: ") + en(A.waarom) + ".");
+    schreef("vragen");
     if(ids.indexOf("zien") >= 0 && !leeg(A.angst)) zeg(t("De bange stem zei ook wat. Kijk er eens zo naar:"), D.ANGST[A.angst] || t("ik kies opnieuw, en ik kijk met liefde."));
+    schreef("zien");
     if(ids.indexOf("neerleggen") >= 0 && !leeg(A.last)) zeg(t("Dit heb je onderweg neergelegd. Laat het daar maar liggen:"), A.last.trim());
+    schreef("neerleggen");
     if(ids.indexOf("geloven") >= 0 && !leeg(A.zin)) zeg(t("Zeg deze zin tot hij gewoon klinkt:"), A.zin.trim());
+    schreef("geloven");
     if(!leeg(A.kwamtekst)) zeg(leeg(A.vraag) ? t("En dit kwam er toen je stil werd:") : t("Je vroeg ook: ‘") + A.vraag.trim() + t("’ En dit kwam er:"), A.kwamtekst.trim());
     if(run.tekens.length) zeg(t("Je zag ") + en(run.tekens.map(x => x === t("iets anders") ? t("iets wat alleen jij begrijpt") : x)) + t(". Goed gekeken."));
     if(run.slotkaart) zeg(t("Dit wil ik je nog meegeven:"), run.slotkaart);
@@ -475,10 +459,10 @@
   }
   const afzender = b => b.naam === t("Mijn beschermengel") ? t("Je beschermengel") : b.naam === t("Mijn eigen gids") ? t("Je gids") : b.naam;
   function briefScherm(b, vers){
-    const g = gids(b.g), tekst = [].concat.apply([t("Lief mens,")], b.r.map(x => x.e ? [x.t, x.e] : [x.t])).concat([t("Liefs, ") + afzender(b)]);
+    const g = gids(b.g);
     const plaats = h("div", {class:"g-plaatje"});
     scherm(true, g.kleur, [
-      h("div", {class:"w-balk"}, [knop(vers ? t("← Overzicht") : t("← Mijn brieven"), vers ? thuis : brieven, "linkish"), voorleesKnop(tekst)]),
+      h("div", {class:"w-balk"}, [knop(vers ? t("← Overzicht") : t("← Mijn brieven"), vers ? thuis : brieven, "linkish")]),
       vers ? h("header", {class:"g-titel"}, [h("h1", {text:t("Er ligt een brief voor je")})]) : h("h1", {class:"visually-hidden", text:t("Brief van ") + b.naam}),
       h("article", {class:"g-brief"}, [
         teken(g), p(datum(b.d), "g-bron"), p(t("Lief mens,"), "g-aanhef"),
@@ -553,7 +537,7 @@
   function boekje(){
     scherm(false, null, [terugBalk(thuis),
       h("header", {class:"g-titel"}, [h("h1", {text:t("Het zakboekje")}), p(t("Tien korte lessen, in onze eigen woorden."))]),
-      h("div", {class:"g-boekje"}, D.BOEKJE.map((l, i) => h("details", {open:i === 0}, [h("summary", {text:l.t}), h("div", {class:"scene"}, l.tx.map(x => p(x))), voorleesKnop([l.t].concat(l.tx))]))),
+      h("div", {class:"g-boekje"}, D.BOEKJE.map((l, i) => h("details", {open:i === 0}, [h("summary", {text:l.t}), h("div", {class:"scene"}, l.tx.map(x => p(x)))]))),
       h("div", {class:"w-knoppen"}, [knop(t("Ga wandelen"), ST.run ? hervat : kiesScherm)])
     ]);
   }

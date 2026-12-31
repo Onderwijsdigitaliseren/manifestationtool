@@ -65,8 +65,6 @@ body.gids .w-in:focus{outline-color:var(--gids)}
 /* ---------- halte ---------- */
 .g-leeg{width:5rem}
 .g-kopregel{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
-.voorlees{border:1px solid color-mix(in srgb,var(--gids) 50%,transparent);background:rgba(255,249,240,.9);color:var(--deep);border-radius:999px;padding:.5rem 1.1rem;min-height:2.75rem;font-size:.95rem;font-weight:500;flex:none}
-.voorlees[aria-pressed="true"]{background:var(--gids);color:#fff}
 body.gids .moment h1{margin-top:-.4rem}
 .g-roep p:last-child{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.45rem;line-height:1.25;color:var(--deep)}
 .g-zegt{display:flex;gap:.9rem;align-items:flex-start;background:var(--groen-licht);border-radius:18px;padding:1rem 1.1rem;margin:.3rem 0}
@@ -112,5 +110,12 @@ body.gids #zakTekst{color:#D9C9D6;font-family:var(--font-display);font-size:1.35
 .g-boekje details{border-bottom:1px solid var(--line);padding:.3rem 0}
 .g-boekje summary{cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:1.45rem;line-height:1.2;color:var(--deep);padding:.8rem 0}
 .g-boekje .scene{margin-bottom:.9rem}
-.g-boekje .voorlees{margin-bottom:1rem}
-body.gids .g-voorstel h1{margin-top:.15rem}
+.g-boekje body.gids .g-voorstel h1{margin-top:.15rem}
+
+/* ---------- schrijven aan je gids ---------- */
+.g-schrijf{width:100%;display:grid;gap:.7rem;justify-items:center;background:rgba(255,249,240,.9);border:1px solid var(--line);border-radius:18px;padding:1.1rem}
+.g-schrijf .vraag{font-weight:600;color:var(--deep);text-align:center}
+.g-schrijf textarea{width:100%;resize:none;font-size:1.1rem;line-height:1.4}
+.g-schrijf .g-zegt{text-align:left;margin:0}
+.g-schrijf [role=status]{width:100%}.g-schrijf [role=status]:empty{display:none}
+.moment.loop .g-cue{min-height:4.2em}
